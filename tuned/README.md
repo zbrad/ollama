@@ -19,7 +19,7 @@ CUDA_TAG=cu134 bash tuned/publish.sh gb10      # publishes exactly what release.
 |---|---|
 | `env.sh` | device, toolkit and tree setup; sourced by every script |
 | `repo.env` | ollama-only settings (the upstream ref `upstream/main` for the build-info stamp and notes) |
-| `common.sh`, `sync-common.sh`, `common-data/` | vendored from tuned-common; refresh with `bash tuned/sync-common.sh sync` |
+| `common.sh`, `common-data/`, `common-py/`, `vendor.json` | vendored from tuned-common; refresh with `python3 tools/vendor.py --repo <this repo> sync`, run from a tuned-common checkout |
 | `build.sh`, `full_test.sh`, `package.sh`, `smoke_test.sh`, `release.sh`, `publish.sh` | the stages above |
 | `compliance.conf` | attestations for the checks `tools/tuned_compliance.sh` cannot make mechanically |
 
