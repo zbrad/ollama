@@ -10,8 +10,8 @@
 # (review and commit the release notes) -> release.sh -> publish.sh.
 #
 # The release label (E3/E4) is allocated here, at the stage that bakes it into the binary (`ollama --version`
-# prints it): the UTC date of HEAD's commit plus the lowest sequence not yet taken by a tag (GPU_TUNED_LABEL_SEQ=<n>
-# chooses it offline). The tag is v0.<date>.<seq>-<variant>-<cuda>. release-label and build-commit are written
+# prints it): the UTC clock now, one 12-digit <YYYYMMDDhhmm> (GPU_TUNED_LABEL=<YYYYMMDDhhmm> gives it).
+# The tag is v<version>-<label>-<variant>-<cuda>. release-label and build-commit are written
 # last, so their presence means the build finished; package.sh and release.sh read them and never recompute them.
 #
 # ollama's native payload (the CMake-built backends under build/lib/ollama) is deliberately not built: the
@@ -27,10 +27,11 @@ cd "${REPODIR}"
 source "${REPODIR}/tuned/env.sh" "${GPU_TUNED_ARG_VARIANT}" || exit 1
 
 LABEL="$(gpu_tuned_allocate_date_label "${REPODIR}")" || exit 1
-RELEASE_TAG="$(gpu_tuned_native_tag "${GPU_TUNED_VARIANT}" "${CUDA_TAG}" "${LABEL}")" || exit 1
+UPSTREAM_VERSION="$(ollama_tuned_upstream_version)" || exit 1
+RELEASE_TAG="$(gpu_tuned_native_tag "${GPU_TUNED_VARIANT}" "${CUDA_TAG}" "${LABEL}" "${UPSTREAM_VERSION}")" || exit 1
 # What `ollama --version` reports: upstream's 0.0.0 development version (the server compares versions, so the
 # base stays as it was) with the release label as build metadata. The tag, not this string, is the identity.
-OLLAMA_VERSION="0.0.0+tuned.${RELEASE_TAG#v0.}"
+OLLAMA_VERSION="$(ollama_tuned_version_string "${RELEASE_TAG}")" || exit 1
 LDFLAGS="-s -w -X=github.com/ollama/ollama/version.Version=${OLLAMA_VERSION} -X=github.com/ollama/ollama/server.mode=release"
 
 echo "===================================================="

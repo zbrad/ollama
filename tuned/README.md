@@ -25,9 +25,9 @@ CUDA_TAG=cu134 bash tuned/publish.sh gb10      # publishes exactly what release.
 
 ## Identity
 
-- The release label is allocated in `build.sh` and baked into the binary (`ollama --version` prints it): the UTC date of
-  `HEAD`'s commit plus the lowest sequence not yet taken by a tag (`GPU_TUNED_LABEL_SEQ=<n>` chooses it offline). The tag
-  is `v0.<date>.<seq>-<variant>-<cuda>`. `release-label` and `build-commit` are written next to the binary.
+- The release label is allocated in `build.sh` and baked into the binary (`ollama --version` prints it): the UTC clock
+  when it is allocated, one 12-digit `<YYYYMMDDhhmm>` (`GPU_TUNED_LABEL=<YYYYMMDDhhmm>` gives it). The tag
+  is `v<version>-<label>-<variant>-<cuda>`. `release-label` and `build-commit` are written next to the binary.
 - The tarball holds the Go binary and `BUILD_INFO.json` only. Ollama's own CMake-built native payload is deliberately not
   shipped: the zbrad/llama.cpp release it is paired with provides `llama-server` and its libraries.
 - The pairing is chosen once, in `package.sh`: the newest llama.cpp release for this variant and toolkit, or the tag in

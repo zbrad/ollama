@@ -69,3 +69,26 @@ OLLAMA_TUNED_RELEASES_DIR="$(gpu_tuned_out_dir releases "${GPU_TUNED_REPO_ROOT}"
 OLLAMA_TUNED_TEST_LOG="${OLLAMA_TUNED_RELEASES_DIR}/TEST_RESULTS_${GPU_TUNED_VARIANT}.log"
 OLLAMA_TUNED_LLAMA_CPP_REPO="zbrad/llama.cpp"
 export OLLAMA_TUNED_BUILD_ROOT OLLAMA_TUNED_BIN_DIR OLLAMA_TUNED_DIST_DIR OLLAMA_TUNED_RELEASES_DIR OLLAMA_TUNED_TEST_LOG OLLAMA_TUNED_LLAMA_CPP_REPO
+
+# ollama_tuned_upstream_version -- the newest upstream release this checkout contains ("0.32.6"): the nearest
+# plain vX.Y.Z tag, so the release tag can lead with it (the v0. form cannot carry a <YYYYMMDDhhmm> stamp).
+ollama_tuned_upstream_version() {
+    local tag
+    tag="$(git -C "${GPU_TUNED_REPO_ROOT}" describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' --exclude '*-*' 2>/dev/null)" \
+        || { echo "ERROR: no upstream vX.Y.Z tag reachable from HEAD; fetch upstream's tags." >&2; return 1; }
+    printf '%s\n' "${tag#v}"
+}
+
+# ollama_tuned_version_string <release-tag> -- what `ollama --version` reports for that tag: upstream's 0.0.0
+# development version (the server compares versions) with <label>-<variant>-<cuda> as build metadata, for the
+# stamp form and the older v0.<date>.<seq> form alike.
+ollama_tuned_version_string() {
+    local fields version date seq variant cuda
+    fields="$(gpu_tuned_native_tag_fields "${1:-}")" || { echo "ERROR: '${1:-}' is not a dated native tag." >&2; return 1; }
+    read -r version date seq variant cuda <<< "${fields}"
+    if [[ ${#date} -eq 12 ]]; then
+        printf '0.0.0+tuned.%s-%s-%s\n' "${date}" "${variant}" "${cuda}"
+    else
+        printf '0.0.0+tuned.%s.%s-%s-%s\n' "${date}" "${seq}" "${variant}" "${cuda}"
+    fi
+}

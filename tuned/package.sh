@@ -47,7 +47,7 @@ if [[ -n "${outside_tuned}" ]]; then
     echo "${outside_tuned}" | head -5 >&2
     exit 1
 fi
-OLLAMA_VERSION="0.0.0+tuned.${RELEASE_TAG#v0.}"
+OLLAMA_VERSION="$(ollama_tuned_version_string "${RELEASE_TAG}")" || exit 1
 [[ "$("${BIN}" --version 2>&1 | sed -n 's/.*client version is //p' | head -1)" == "${OLLAMA_VERSION}" ]] \
     || { echo "ERROR: ${BIN} does not report ${OLLAMA_VERSION}; run tuned/build.sh ${GPU_TUNED_VARIANT}." >&2; exit 1; }
 

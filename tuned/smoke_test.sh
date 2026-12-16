@@ -31,7 +31,7 @@ LOG="${OLLAMA_TUNED_RELEASES_DIR}/SMOKE_RESULTS_${GPU_TUNED_VARIANT}.log"
 [[ -f "${INFO}" ]] || { echo "ERROR: ${INFO} not found. Run CUDA_TAG=${CUDA_TAG} bash tuned/package.sh ${GPU_TUNED_VARIANT} first." >&2; exit 1; }
 info() { sed -n "s/^$1=//p" "${INFO}"; }
 TARBALL="${DIST_DIR}/$(info tarball)"; WANT_SHA="$(info sha256)"; RELEASE_TAG="$(info release_tag)"; LLAMA_CPP_TAG="$(info llama_cpp_tag)"
-OLLAMA_VERSION="0.0.0+tuned.${RELEASE_TAG#v0.}"
+OLLAMA_VERSION="$(ollama_tuned_version_string "${RELEASE_TAG}")" || exit 1
 [[ -f "${TARBALL}" ]] || { echo "ERROR: ${TARBALL} not found." >&2; exit 1; }
 [[ -n "${LLAMA_CPP_TAG}" ]] || { echo "ERROR: ${INFO} names no llama_cpp_tag; package again." >&2; exit 1; }
 rm -f "${LOG}"
